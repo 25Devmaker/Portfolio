@@ -216,7 +216,7 @@ const Hero = ({ setActive }) => {
           <span style={{fontFamily:SF,fontSize:13,color:C.gray,letterSpacing:3}}>Hello</span>
         </div>
         <h1 style={{fontFamily:SF,fontWeight:700,fontSize:"clamp(30px,4vw,50px)",color:"#fff",lineHeight:1.2,marginBottom:14}}>
-          I'm <span style={{color:C.orange}}>Dev_Placeholder</span>
+          I'm <span style={{color:C.orange}}>Hari Kishan</span>
         </h1>
         <p style={{fontFamily:SF,fontSize:14,color:C.gray,marginBottom:10,minHeight:22}}>
           {typed}<span style={{opacity:cur?1:0,color:C.orange}}>|</span>
@@ -261,7 +261,7 @@ const About = () => {
   const works = [
     {title:"Credit Scoring",   sub:"ML · Random Forest",        link:"https://github.com/25Devmaker/code-alpha_tasks"},
     {title:"Disease Prediction",sub:"SVM · Breast Cancer",       link:"https://github.com/25Devmaker/code-alpha_tasks"},
-    {title:"This Portfolio",   sub:"React · Dark Orange theme",  link:"#"},
+    {title:"This Portfolio",   sub:"React · Dark Orange theme",  link:"https://25devmaker.vercel.app/"},
   ];
   return (
     <section style={{minHeight:"100vh",padding:"80px 52px",background:C.bg}}>

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import emailjs from "@emailjs/browser";
+import DOMPurify from "dompurify";
 import { SiHuggingface } from "react-icons/si";
 
 // ── THEME ─────────────────────────────────────────────────────────────────────
@@ -26,6 +27,48 @@ const GLOBAL = `
   ::-webkit-scrollbar { width: 6px; background: ${C.bgDeep}; }
   ::-webkit-scrollbar-thumb { background: ${C.orange}; border-radius: 3px; }
   input, textarea { font-family: ${SF}; outline: none; }
+
+  /* -- LAYOUT CLASSES -- */
+  .nav-container { height: 64px; padding: 0 40px; display: flex; align-items: center; justify-content: space-between; }
+  .nav-links { display: flex; gap: 2px; }
+  .hamburger { display: none; background: transparent; border: none; font-size: 24px; color: ${C.orange}; cursor: pointer; }
+
+  .hero-section { min-height: 100vh; padding: 0 60px 0 100px; display: flex; align-items: center; justify-content: space-between; position: relative; overflow: hidden; }
+  .hero-content { max-width: 500px; animation: fadeUp 0.8s ease both; z-index: 10; position: relative; }
+  .avatar-wrapper { position: relative; animation: float1 4s ease-in-out infinite; flex-shrink: 0; z-index: 10; }
+  .avatar-orb { width: 300px; height: 300px; border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+  .orb-orbit { position: absolute; top: 50%; left: 50%; width: 320px; height: 320px; margin-left: -160px; margin-top: -160px; border-radius: 50%; border: 1px dashed rgba(232,84,26,0.12); pointer-events: none; }
+  .social-sidebar { position: absolute; left: 24px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 10px; z-index: 20; }
+
+  .about-section, .projects-section, .contact-section { min-height: 100vh; padding: 80px 52px; }
+  .about-grid { display: grid; grid-template-columns: 220px 1fr; gap: 48px; align-items: start; margin-bottom: 64px; }
+  .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; }
+  .contact-main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; max-width: 1000px; margin: 0 auto; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .footer-flex { padding: 20px 52px; display: flex; justify-content: space-between; align-items: center; }
+  .hello-bar { width: 28px; height: 2px; background: ${C.orange}; }
+
+  /* -- RESPONSIVE MEDIA QUERIES -- */
+  @media (max-width: 768px) {
+    .nav-container { padding: 0 20px; }
+    .nav-links { display: none; flex-direction: column; position: absolute; top: 64px; left: 0; right: 0; background: rgba(20,20,20,0.96); padding: 20px; border-bottom: 1px solid ${C.border}; backdrop-filter: blur(14px); text-align: center; }
+    .nav-links.open { display: flex; }
+    .hamburger { display: block; }
+
+    .hero-section { flex-direction: column; justify-content: center; padding: 100px 20px 40px; text-align: center; gap: 40px; }
+    .hero-content { display: flex; flex-direction: column; align-items: center; }
+    .hello-bar { display: none; }
+    .avatar-wrapper { transform: scale(0.85); }
+    .social-sidebar { position: static; transform: none; flex-direction: row; justify-content: center; margin-top: 20px; }
+    
+    .about-section, .projects-section, .contact-section { padding: 60px 20px; }
+    .about-grid { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 32px; }
+    .projects-grid { grid-template-columns: repeat(auto-fill, minmax(100%, 1fr)); }
+    .contact-main-grid { grid-template-columns: 1fr; gap: 40px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .footer-flex { flex-direction: column; gap: 12px; text-align: center; padding: 20px; }
+  }
+
   @keyframes float1  { 0%,100%{transform:translateY(0) rotate(12deg)}  50%{transform:translateY(-18px) rotate(22deg)} }
   @keyframes float2  { 0%,100%{transform:translateY(0) rotate(-8deg)}  50%{transform:translateY(-24px) rotate(-18deg)} }
   @keyframes float3  { 0%,100%{transform:translateY(0) rotate(45deg)}  50%{transform:translateY(-14px) rotate(55deg)} }
@@ -173,28 +216,30 @@ const OBtn = ({ children, onClick, outline=false, style={} }) => {
 // ── NAV ───────────────────────────────────────────────────────────────────────
 const Nav = ({ active, setActive }) => {
   const [sc,setSc]=useState(false);
+  const [isOpen,setIsOpen]=useState(false);
   useEffect(()=>{
     const fn=()=>setSc(window.scrollY>20);
     window.addEventListener("scroll",fn);
     return ()=>window.removeEventListener("scroll",fn);
   },[]);
   return (
-    <nav style={{
+    <nav className="nav-container" style={{
       position:"fixed",top:0,left:0,right:0,zIndex:200,
       background:sc?"rgba(20,20,20,0.96)":"transparent",
       backdropFilter:sc?"blur(14px)":"none",
       borderBottom:sc?`1px solid ${C.border}`:"none",
-      height:64,padding:"0 40px",
-      display:"flex",alignItems:"center",justifyContent:"space-between",
       transition:"all 0.3s",
     }}>
       <div style={{fontFamily:SF,fontSize:18,fontWeight:700,color:"#fff",cursor:"pointer",letterSpacing:-0.5}}
         onClick={()=>setActive("HOME")}>
-        <span style={{color:C.orange}}>Portfolio</span>
+        <span style={{color:C.orange}}>25 DEVMAKER</span>
       </div>
-      <div style={{display:"flex",gap:2}}>
+      <button className="hamburger" onClick={()=>setIsOpen(!isOpen)}>
+        {isOpen ? "✕" : "☰"}
+      </button>
+      <div className={`nav-links ${isOpen ? 'open' : ''}`}>
         {["HOME","ABOUT","SKILLS","PROJECTS","CONTACT"].map(it=>(
-          <button key={it} onClick={()=>setActive(it)} style={{
+          <button key={it} onClick={()=>{setActive(it);setIsOpen(false);}} style={{
             fontFamily:SF,fontSize:13,fontWeight:500,
             color:active===it?C.orange:C.gray,
             background:"transparent",border:"none",
@@ -212,7 +257,7 @@ const Nav = ({ active, setActive }) => {
 const Hero = ({ setActive }) => {
   const [typed,setTyped]=useState("");
   const [cur,setCur]=useState(true);
-  const FULL="A Full Stack-AI workflow Builder & Developer.";
+  const FULL="AI Engineer and GEN AI Specialist";
   useEffect(()=>{
     let i=0;
     const t=setInterval(()=>{setTyped(FULL.slice(0,++i));if(i>=FULL.length)clearInterval(t);},60);
@@ -220,12 +265,10 @@ const Hero = ({ setActive }) => {
     return ()=>{clearInterval(t);clearInterval(c);};
   },[]);
   return (
-    <section style={{
-      minHeight:"100vh",background:C.bgDeep,
+    <section className="hero-section" style={{
+      background:C.bgDeep,
       border:`1px solid ${C.border}`,borderRadius:20,
-      margin:"12px",padding:"0 60px 0 100px",
-      display:"flex",alignItems:"center",justifyContent:"space-between",
-      position:"relative",overflow:"hidden",
+      margin:"12px",
       boxShadow:`inset 0 0 140px rgba(232,84,26,0.04)`,
     }}>
       {/* Border glow */}
@@ -239,27 +282,27 @@ const Hero = ({ setActive }) => {
       <Cube size={38} style={{position:"absolute",top:160,right:360,opacity:0.4}} anim="float1" delay="1.5s"/>
 
       {/* Social sidebar */}
-      <div style={{position:"absolute",left:24,top:"50%",transform:"translateY(-50%)",display:"flex",flexDirection:"column",gap:10}}>
+      <div className="social-sidebar">
         <SocialIcon type="huggingface" href="https://huggingface.co/Devmaker25"/>
         <SocialIcon type="github"   href="https://github.com/25Devmaker"/>
         <SocialIcon type="linkedin"  href="https://www.linkedin.com/in/hari-kishan-devmaker"/>
       </div>
 
       {/* Left content */}
-      <div style={{maxWidth:500,animation:"fadeUp 0.8s ease both"}}>
+      <div className="hero-content">
         <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:22}}>
-          <div style={{width:28,height:2,background:C.orange}}/>
+          <div className="hello-bar"/>
           <span style={{fontFamily:SF,fontSize:13,color:C.gray,letterSpacing:3}}>Hello</span>
         </div>
         <h1 style={{fontFamily:SF,fontWeight:700,fontSize:"clamp(30px,4vw,50px)",color:"#fff",lineHeight:1.2,marginBottom:14}}>
-          I'm <span style={{color:C.orange}}>25DEVMAKER</span>
+          I'm <span style={{color:C.orange}}>Hari Kishan</span>
         </h1>
         <p style={{fontFamily:SF,fontSize:14,color:C.gray,marginBottom:10,minHeight:22}}>
           {typed}<span style={{opacity:cur?1:0,color:C.orange}}>|</span>
         </p>
         <p style={{fontFamily:SF,fontSize:14,color:C.grayD,marginBottom:36,lineHeight:1.8}}>
-          Passionate about building intelligent workflows & systems and beautiful interfaces.
-          Interning at CodeAlpha — crafting AI models fine tuning LLM's and pixel-perfect UIs.
+          Brainstorming everyday with a new topic , increase in growth , building personal projects 
+          less than a Year built 9+ personal projects(Comfyui workflows, LLM's Code) , 1 hackathon(Google Gemma 4 model) , 
         </p>
         <div style={{display:"flex",gap:14,flexWrap:"wrap"}}>
           <OBtn onClick={()=>setActive("PROJECTS")}>Learn more</OBtn>
@@ -271,14 +314,11 @@ const Hero = ({ setActive }) => {
       </div>
 
       {/* Right — avatar orb */}
-      <div style={{position:"relative",animation:"float1 4s ease-in-out infinite",flexShrink:0}}>
-        <div style={{
-          width:300,height:300,borderRadius:"50%",
+      <div className="avatar-wrapper">
+        <div className="avatar-orb" style={{
           background:"radial-gradient(circle at 38% 32%, #2a2a2a, #0e0e0e)",
           border:`2px solid rgba(232,84,26,0.18)`,
-          display:"flex",alignItems:"center",justifyContent:"center",
           boxShadow:`0 24px 70px rgba(0,0,0,0.6),0 0 50px rgba(232,84,26,0.08)`,
-          position:"relative",overflow:"hidden",
         }}>
           <PixelAvatar px={11}/>
           <div style={{position:"absolute",inset:-1,borderRadius:"50%",border:`2px solid ${C.orange}`,opacity:0.25}}/>
@@ -286,7 +326,7 @@ const Hero = ({ setActive }) => {
         <Cube size={22} style={{position:"absolute",top:-12,right:-8}} anim="float2" delay="0.3s"/>
         <Cube size={16} color="#555" style={{position:"absolute",bottom:12,left:-18}} anim="float3" delay="0.7s"/>
         {/* Orbiting dot */}
-        <div style={{position:"absolute",top:"50%",left:"50%",width:320,height:320,marginLeft:-160,marginTop:-160,borderRadius:"50%",border:"1px dashed rgba(232,84,26,0.12)",pointerEvents:"none"}}/>
+        <div className="orb-orbit"/>
       </div>
     </section>
   );
@@ -312,48 +352,134 @@ const WorkCard = ({ w, i }) => {
     </div>
   );
 };
+// ── IMG WITH FALLBACK ─────────────────────────────────────────────────────────
+const ImgWithFallback = ({ src, alt, hov }) => {
+  const [err, setErr] = useState(false);
+  return err ? (
+    <div style={{
+      width: "100%", height: "100%",
+      background: "linear-gradient(135deg, #1e1e1e 0%, #2a2a2a 100%)",
+      display: "flex", flexDirection: "column",
+      alignItems: "center", justifyContent: "center", gap: 10,
+    }}>
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="rgba(232,84,26,0.4)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+        <circle cx="12" cy="13" r="4"/>
+      </svg>
+      <span style={{ fontFamily: SF, fontSize: 10, color: "rgba(232,84,26,0.4)", letterSpacing: 1 }}>
+        ADD SCREENSHOT
+      </span>
+      <span style={{ fontFamily: SF, fontSize: 9, color: "#333", letterSpacing: 0.5 }}>
+        public/{src.replace("/", "")}
+      </span>
+    </div>
+  ) : (
+    <img
+      src={src}
+      alt={alt}
+      onError={() => setErr(true)}
+      style={{
+        width: "100%", height: "100%", objectFit: "cover",
+        transition: "transform 0.4s ease",
+        transform: hov ? "scale(1.06)" : "scale(1)",
+        display: "block",
+      }}
+    />
+  );
+};
 
-// ── REPO CARD (sub-component to allow useState) ───────────────────────────────
-const RepoCard = ({ repo, i }) => {
-  const [hov,setHov]=useState(false);
-  const rarity=getR(repo.stargazers_count);
-  const updated=new Date(repo.updated_at).toLocaleDateString("en-GB",{month:"short",year:"numeric"});
+// ── PROJECT CARD ──────────────────────────────────────────────────────────────
+const ProjectCard = ({ project, i }) => {
+  const [hov, setHov] = useState(false);
   return (
     <div
-      onMouseEnter={()=>setHov(true)} onMouseLeave={()=>setHov(false)}
+      onMouseEnter={() => setHov(true)} onMouseLeave={() => setHov(false)}
       style={{
-        background:C.bgCard,
-        border:`1px solid ${hov?C.orange:"rgba(255,255,255,0.07)"}`,
-        borderRadius:12,padding:"22px 20px",
-        display:"flex",flexDirection:"column",
-        transition:"all 0.2s",transform:hov?"translateY(-5px)":"none",
-        boxShadow:hov?`0 12px 32px rgba(232,84,26,0.12)`:"0 2px 8px rgba(0,0,0,0.3)",
-        animation:`popIn 0.4s ${Math.min(i,10)*0.05}s both`,
+        background: C.bgCard,
+        border: `1px solid ${hov ? C.orange : "rgba(255,255,255,0.08)"}`,
+        borderRadius: 14,
+        display: "flex", flexDirection: "column",
+        overflow: "hidden",
+        transition: "all 0.25s",
+        transform: hov ? "translateY(-6px)" : "none",
+        boxShadow: hov
+          ? `0 16px 40px rgba(232,84,26,0.18), 0 0 0 1px rgba(232,84,26,0.2)`
+          : "0 4px 16px rgba(0,0,0,0.4)",
+        animation: `popIn 0.45s ${i * 0.1}s both`,
       }}>
-      <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:12}}>
-        <SkillIcon type={getLI(repo.language)} size={24} color={C.orange}/>
-        <div style={{display:"flex",flexDirection:"column",alignItems:"flex-end",gap:4}}>
-          <span style={{fontFamily:SF,fontSize:10,fontWeight:700,color:RC[rarity],letterSpacing:1}}>{rarity}</span>
-          {repo.stargazers_count>0&&(
-            <span style={{fontFamily:SF,fontSize:11,color:C.orange,display:"flex",alignItems:"center",gap:3}}>
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-              {repo.stargazers_count}
+
+      {/* ── Preview Image ── */}
+      <div style={{ position: "relative", overflow: "hidden", height: 200, flexShrink: 0 }}>
+        <ImgWithFallback
+          src={project.img}
+          alt={project.title}
+          hov={hov}
+        />
+        {/* gradient overlay */}
+        <div style={{
+          position: "absolute", inset: 0,
+          background: "linear-gradient(to bottom, transparent 50%, rgba(20,20,20,0.85) 100%)",
+        }} />
+        {/* featured badge */}
+        {project.featured && (
+          <span style={{
+            position: "absolute", top: 12, left: 12,
+            fontFamily: SF, fontSize: 10, fontWeight: 700,
+            color: "#fff", letterSpacing: 1.2,
+            background: C.orange, borderRadius: 4, padding: "3px 9px",
+          }}>FEATURED</span>
+        )}
+      </div>
+
+      {/* ── Card Body ── */}
+      <div style={{ padding: "22px 20px", display: "flex", flexDirection: "column", flex: 1 }}>
+        <h4 style={{
+          fontFamily: SF, fontSize: 16, fontWeight: 700,
+          color: "#fff", marginBottom: 8, lineHeight: 1.3,
+        }}>{project.title}</h4>
+
+        <p style={{
+          fontFamily: SF, fontSize: 13, color: C.gray,
+          lineHeight: 1.75, flex: 1, marginBottom: 16,
+        }}>{project.desc}</p>
+
+        {/* Tech tags */}
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 18 }}>
+          {project.tags.map(tag => (
+            <span key={tag.label} style={{
+              fontFamily: SF, fontSize: 10, fontWeight: 600,
+              color: C.orange,
+              background: "rgba(232,84,26,0.1)",
+              border: "1px solid rgba(232,84,26,0.25)",
+              borderRadius: 20, padding: "3px 10px",
+              display: "flex", alignItems: "center", gap: 4,
+            }}>
+              {tag.icon && <span>{tag.icon}</span>}
+              {tag.label}
             </span>
-          )}
+          ))}
         </div>
-      </div>
-      <h4 style={{fontFamily:SF,fontSize:14,fontWeight:600,color:"#fff",marginBottom:8,lineHeight:1.4}}>{repo.name}</h4>
-      <p style={{fontFamily:SF,fontSize:13,color:C.gray,lineHeight:1.7,flex:1,marginBottom:14,opacity:repo.description?1:0.4}}>
-        {repo.description||"No description yet."}
-      </p>
-      <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:16,alignItems:"center"}}>
-        {repo.language&&<span style={{fontFamily:SF,fontSize:10,fontWeight:600,color:C.orange,background:"rgba(232,84,26,0.1)",border:`1px solid rgba(232,84,26,0.2)`,borderRadius:4,padding:"2px 8px"}}>{repo.language}</span>}
-        {repo.topics?.slice(0,2).map(t=><span key={t} style={{fontFamily:SF,fontSize:10,color:C.grayD,background:"rgba(255,255,255,0.05)",border:"1px solid rgba(255,255,255,0.08)",borderRadius:4,padding:"2px 8px"}}>{t}</span>)}
-        <span style={{fontFamily:SF,fontSize:10,color:C.grayD,marginLeft:"auto"}}>{updated}</span>
-      </div>
-      <div style={{display:"flex",gap:8}}>
-        <button onClick={()=>window.open(repo.html_url,"_blank")} style={{flex:1,fontFamily:SF,fontSize:12,fontWeight:600,color:"#fff",background:C.orange,border:"none",borderRadius:7,padding:"9px 0",cursor:"pointer"}}>View code →</button>
-        {repo.homepage&&<button onClick={()=>window.open(repo.homepage,"_blank")} style={{flex:1,fontFamily:SF,fontSize:12,fontWeight:600,color:C.orange,background:"transparent",border:`1px solid ${C.orange}`,borderRadius:7,padding:"9px 0",cursor:"pointer"}}>Live demo →</button>}
+
+        {/* Visit Project button */}
+        <button
+          onClick={() => window.open(project.link, "_blank")}
+          style={{
+            display: "flex", alignItems: "center", justifyContent: "space-between",
+            width: "100%",
+            fontFamily: SF, fontSize: 13, fontWeight: 600,
+            color: hov ? "#fff" : C.gray,
+            background: hov ? C.orange : "rgba(255,255,255,0.04)",
+            border: `1px solid ${hov ? C.orange : "rgba(255,255,255,0.1)"}`,
+            borderRadius: 8, padding: "10px 16px",
+            cursor: "pointer", transition: "all 0.2s",
+          }}>
+          <span>Visit Project</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+            <polyline points="15 3 21 3 21 9"/>
+            <line x1="10" y1="14" x2="21" y2="3"/>
+          </svg>
+        </button>
       </div>
     </div>
   );
@@ -362,14 +488,14 @@ const RepoCard = ({ repo, i }) => {
 // ── ABOUT ─────────────────────────────────────────────────────────────────────
 const About = () => {
   const works = [
-    {title:"Credit Scoring",   sub:"ML · Random Forest",        link:"https://github.com/25Devmaker/code-alpha_tasks"},
-    {title:"Disease Prediction",sub:"SVM · Breast Cancer",       link:"https://github.com/25Devmaker/code-alpha_tasks"},
-    {title:"This Portfolio",   sub:"React · Dark Orange theme",  link:"https://25devmaker.vercel.app/"},
+    {title:"Reactor Faceswap",   sub:"A web app that runs ReActor face swap via ComfyUI workflow on JarvisLabs GPU - built with Gradio",        link:"https://github.com/25Devmaker/Reactor-Faceswap"},
+    {title:"Dev standup autopilot",sub:"An MCP-powered engineering copilot that automatically converts developer activity across GitHub and Jira into structured standup updates and team insights, eliminating manual status reporting.",       link:"https://github.com/25Devmaker/MCPservers"},
+    {title:"Portfolio",   sub:"A developer portfolio showcasing  AI engineering projects, freelance services, and technical skills",  link:"https://25devmaker.vercel.app/"},
   ];
   return (
-    <section style={{minHeight:"100vh",padding:"80px 52px",background:C.bg}}>
+    <section className="about-section" style={{background:C.bg}}>
       <div style={{maxWidth:1000,margin:"0 auto"}}>
-        <div style={{display:"grid",gridTemplateColumns:"220px 1fr",gap:48,alignItems:"start",marginBottom:64}}>
+        <div className="about-grid">
           {/* Photo block */}
           <div style={{
             width:220,height:270,background:"#252525",
@@ -388,13 +514,12 @@ const About = () => {
               I will Design &amp; Develop the best websites
             </p>
             <p style={{fontFamily:SF,fontSize:14,color:C.gray,lineHeight:1.85,marginBottom:14}}>
-              Hey! I'm a passionate developer and ML enthusiast completing my internship at CodeAlpha.
-              I build things — from machine learning models that predict diseases and credit scores,
-              to pixel-perfect UIs. I believe in open source, clean code, and bold design.
+              I build AI systems that replace repetitive work and cut production costs.
+              Most businesses are doing manually what should take seconds  editing product photos,ads, qualifying leads, generating content, answering the same questions. I build the tools that fix that.
+              In the last year I've shipped a RAG pipeline for exam prep, an AI product photography workflow that generates studio-quality visuals from a phone photo, and a multi-tool MCP automation server. All production. All real clients.
             </p>
             <p style={{fontFamily:SF,fontSize:14,color:C.gray,lineHeight:1.85}}>
-              Currently grinding skills in React, Python, scikit-learn, and everything in between.
-              My goal: make the digital world accessible for everyone.
+              If you have a workflow that's slow, expensive, or dependent on someone doing the same thing over and over that's exactly the problem I solve.
             </p>
           </div>
         </div>
@@ -417,7 +542,7 @@ const About = () => {
 const Skills = () => {
   const [hov,setHov]=useState(null);
   return (
-    <section style={{minHeight:"100vh",padding:"80px 52px",background:C.bgDeep}}>
+    <section className="about-section" style={{background:C.bgDeep}}>
       <div style={{maxWidth:1000,margin:"0 auto"}}>
         <h2 style={{fontFamily:SF,fontSize:26,fontWeight:700,color:"#fff",marginBottom:8,animation:"fadeUp 0.7s both"}}>My Skills</h2>
         <div style={{width:48,height:3,background:C.orange,marginBottom:44,animation:"slideIn 0.7s 0.2s both"}}/>
@@ -490,83 +615,134 @@ const SKILL_LIST = [
   {type:"node",    name:"Node.js"},
   {type:"sql",     name:"SQL"},
 ];
-const LANG_SVG={Python:"python",JavaScript:"js",TypeScript:"js",HTML:"html",CSS:"css",Jupyter:"jupyter","C++":"node",Java:"node",default:"github"};
-const getLI=l=>LANG_SVG[l]||LANG_SVG.default;
-const getR=s=>s>=10?"LEGENDARY":s>=3?"EPIC":s>=1?"RARE":"COMMON";
-const RC={COMMON:C.grayD,RARE:"#4488ff",EPIC:"#aa44ff",LEGENDARY:C.orange};
+// ── CURATED PROJECTS DATA ─────────────────────────────────────────────────────
+// 📌 To add a screenshot: drop a PNG named after `img` into public/ folder
+const PROJECTS = [
+  {
+    title: "Gemma4 Local Lead Qualifier",
+    desc: "Qualifies interested leads from a CSV using an AI lead agent that scrapes websites — powered by Gemma 4 running fully locally.",
+    img: "/proj_gemma4.png",           // 📌 drop your screenshot here
+    link: "https://github.com/25Devmaker/Gemma4-Local_lead_qualifier",
+    featured: true,
+    tags: [{ label: "Python" }, { label: "Gemma 4" }, { label: "LLM Agent" }, { label: "Web Scraping" }],
+  },
+  {
+    title: "Exam-pass AI",
+    desc: "RAG-based AI assistant that answers exam questions from your semester PDFs — built with ChromaDB, CodeBERT and Llama 3.1 70B via Nvidia NIM. Available on Telegram @TaskNucleusBot.",
+    img: "/proj_exampass.png",          // 📌 drop your screenshot here
+    link: "https://github.com/25Devmaker/Exam-pass_AI",
+    featured: true,
+    tags: [{ label: "Python" }, { label: "RAG" }, { label: "ChromaDB" }, { label: "Llama 3.1" }],
+  },
+  {
+    title: "LLM Tool-Call Lead Gen",
+    desc: "AI-powered lead generation system using LLM tool calling with Groq, SerpAPI, and Telegram. Built in public, step-by-step.",
+    img: "/proj_llmtool.png",           // 📌 drop your screenshot here
+    link: "https://github.com/25Devmaker/llm-tool-call",
+    featured: false,
+    tags: [{ label: "Python" }, { label: "Groq" }, { label: "SerpAPI" }, { label: "Telegram" }],
+  },
+  {
+    title: "Research2Deck",
+    desc: "AI-powered research tool that turns any topic into a PowerPoint, PDF, or Word document in seconds.",
+    img: "/.png",      // 📌 drop your screenshot here
+    link: "https://github.com/25Devmaker/Research2Deck",
+    featured: false,
+    tags: [{ label: "Python" }, { label: "Generative AI" }, { label: "PPTX" }, { label: "PDF" }],
+  },
+  {
+    title: "CourseHub",
+    desc: "Online course registration platform built with Python Flask. Students sign up with OTP-verified email, enroll in courses, and track learning progress chapter by chapter.",
+    img: "/proj_coursehub.png",          // 📌 drop your screenshot here
+    link: "https://github.com/25Devmaker/Coursehub",
+    featured: false,
+    tags: [{ label: "Python" }, { label: "Flask" }, { label: "HTML/CSS" }, { label: "OTP Auth" }],
+  },
+  {
+    title: "Reactor Faceswap",
+    desc: "A web app that runs ReActor face swap via ComfyUI workflow on JarvisLabs GPU — built with Gradio.",
+    img: "/proj_reactor.png",            // 📌 drop your screenshot here
+    link: "https://github.com/25Devmaker/Reactor-Faceswap",
+    featured: false,
+    tags: [{ label: "Python" }, { label: "Gradio" }, { label: "ComfyUI" }, { label: "GPU" }],
+  },
+  {
+    title: "Llama4 Image Caption Generator",
+    desc: "Upload an image and get an AI-generated prompt you can use to recreate or inspire similar images — powered by Llama 4.",
+    img: "/proj_llama4caption.png",      // 📌 drop your screenshot here
+    link: "https://github.com/25Devmaker/llama4-image-caption-generator",
+    featured: false,
+    tags: [{ label: "Python" }, { label: "Llama 4" }, { label: "Vision AI" }, { label: "Gradio" }],
+  },
+  {
+    title: "Portfolio Website",
+    desc: "work and Professional portfolio ",
+    img: "/proj_portfolio.png",          // 📌 drop your screenshot here
+    link: "https://25devmaker.vercel.app/",
+    featured: true,
+    tags: [{ label: "React" }, { label: "JavaScript" }, { label: "EmailJS" }, { label: "Vercel" }],
+  },
+];
 
 // ── PROJECTS ──────────────────────────────────────────────────────────────────
 const Projects = () => {
-  const [repos,setRepos]=useState([]);
-  const [loading,setLoading]=useState(true);
-  const [error,setError]=useState(null);
-  const [filter,setFilter]=useState("ALL");
-
-  useEffect(()=>{
-    fetch("https://api.github.com/users/25Devmaker/repos?sort=updated&per_page=100")
-      .then(r=>{if(!r.ok)throw new Error(`GitHub API ${r.status}`);return r.json();})
-      .then(d=>{
-        setRepos(d.filter(r=>!r.fork).sort((a,b)=>b.stargazers_count-a.stargazers_count||new Date(b.updated_at)-new Date(a.updated_at)));
-        setLoading(false);
-      })
-      .catch(e=>{setError(e.message);setLoading(false);});
-  },[]);
-
-  const langs=["ALL",...new Set(repos.map(r=>r.language).filter(Boolean))];
-  const filtered=filter==="ALL"?repos:repos.filter(r=>r.language===filter);
-
   return (
-    <section style={{minHeight:"100vh",padding:"80px 52px",background:C.bg}}>
-      <div style={{maxWidth:1060,margin:"0 auto"}}>
-        <h2 style={{fontFamily:SF,fontSize:26,fontWeight:700,color:"#fff",marginBottom:8}}>Featured Works</h2>
-        <div style={{width:48,height:3,background:C.orange,marginBottom:36}}/>
+    <section className="projects-section" style={{ background: C.bg }}>
+      <div style={{ maxWidth: 1100, margin: "0 auto" }}>
 
-        {!loading&&!error&&(
-          <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:32}}>
-            {langs.map(lang=>(
-              <button key={lang} onClick={()=>setFilter(lang)} style={{
-                fontFamily:SF,fontSize:12,fontWeight:500,
-                color:filter===lang?"#fff":C.gray,
-                background:filter===lang?C.orange:"rgba(255,255,255,0.05)",
-                border:`1px solid ${filter===lang?C.orange:"rgba(255,255,255,0.1)"}`,
-                borderRadius:20,padding:"6px 16px",cursor:"pointer",transition:"all 0.15s",
-              }}>{lang}</button>
-            ))}
-          </div>
-        )}
+        {/* Header */}
+        <div style={{ marginBottom: 48, animation: "fadeUp 0.7s both" }}>
+          <h2 style={{ fontFamily: SF, fontSize: 26, fontWeight: 700, color: "#fff", marginBottom: 8 }}>
+            Featured Works
+          </h2>
+          <div style={{ width: 48, height: 3, background: C.orange, marginBottom: 16 }} />
+          <p style={{ fontFamily: SF, fontSize: 14, color: C.gray, maxWidth: 520, lineHeight: 1.8 }}>
+            A selection of client and personal projects — from interior design platforms
+            to academic tools and corporate sites.
+          </p>
+        </div>
 
-        {loading&&(
-          <div style={{textAlign:"center",padding:80}}>
-            <div style={{width:40,height:40,border:`3px solid ${C.border}`,borderTop:`3px solid ${C.orange}`,borderRadius:"50%",animation:"spin 0.8s linear infinite",margin:"0 auto 20px"}}/>
-            <p style={{fontFamily:SF,fontSize:14,color:C.gray}}>Fetching repos from GitHub...</p>
-          </div>
-        )}
-        {error&&(
-          <div style={{background:"#1a0a0a",border:`1px solid rgba(232,84,26,0.4)`,borderRadius:10,padding:24}}>
-            <p style={{fontFamily:SF,fontSize:14,color:C.orange}}>⚠ {error}</p>
-          </div>
-        )}
+        {/* Project Grid */}
+        <div className="projects-grid">
+          {PROJECTS.map((project, i) => (
+            <ProjectCard key={project.title} project={project} i={i} />
+          ))}
+        </div>
 
-        {!loading&&!error&&(
-          <>
-            <p style={{fontFamily:SF,fontSize:12,color:C.grayD,marginBottom:20}}>{filtered.length} repositories</p>
-            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(290px,1fr))",gap:18}}>
-              {filtered.map((repo,i)=>(
-                <RepoCard key={repo.id} repo={repo} i={i}/>
-              ))}
-            </div>
-          </>
-        )}
+        {/* GitHub CTA */}
+        <div style={{
+          marginTop: 52, textAlign: "center",
+          padding: "32px", borderRadius: 14,
+          background: "rgba(232,84,26,0.05)",
+          border: "1px solid rgba(232,84,26,0.15)",
+          animation: "fadeUp 0.7s 0.3s both",
+        }}>
+          <p style={{ fontFamily: SF, fontSize: 14, color: C.gray, marginBottom: 16 }}>
+            Want to see more? Check out all my open-source work on GitHub.
+          </p>
+          <button
+            onClick={() => window.open("https://github.com/25Devmaker", "_blank")}
+            style={{
+              fontFamily: SF, fontSize: 13, fontWeight: 600,
+              color: "#fff", background: C.orange,
+              border: "none", borderRadius: 8,
+              padding: "11px 28px", cursor: "pointer",
+              display: "inline-flex", alignItems: "center", gap: 8,
+            }}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d={SVGS.github} />
+            </svg>
+            View GitHub Profile
+          </button>
+        </div>
       </div>
     </section>
   );
 };
 
+
 // ── SECURITY HELPERS ──────────────────────────────────────────────────────────
-const sanitize = str => str.trim()
-  .replace(/</g,"&lt;").replace(/>/g,"&gt;")
-  .replace(/&/g,"&amp;").replace(/"/g,"&quot;")
-  .replace(/'/g,"&#x27;").slice(0,500);
+const sanitize = str => DOMPurify.sanitize(str.trim()).slice(0, 500);
 
 const validators = {
   name:    v => v.trim().length >= 2,
@@ -607,14 +783,20 @@ const Contact = () => {
 
   const clearErr = key => setErrors(p=>({...p,[key]:""}));
 
-  const submit = () => {
+  const submit=()=>{
+    // Honeypot check
     if(honey) return;
-    if(blocked){ alert("Too many attempts. Please wait 5 minutes."); return; }
+    // Rate limiting
     const now = Date.now();
-    if(now - lastSubmit.current < 3000){ setCooldown(true); setTimeout(()=>setCooldown(false),3000); return; }
+    if(blocked) return;
+    if(now - lastSubmit.current < 10000){
+      setCooldown(true);
+      setTimeout(()=>setCooldown(false), 3000);
+      return;
+    }
     if(attempts >= 3){
       setBlocked(true);
-      timerRef.current = setTimeout(()=>{ setBlocked(false); setAttempts(0); }, 5*60*1000);
+      timerRef.current = setTimeout(()=>{setBlocked(false);setAttempts(0);}, 300000);
       return;
     }
     if(!validate()) return;
@@ -623,8 +805,8 @@ const Contact = () => {
     lastSubmit.current = now;
 
     emailjs.send(
-      "service_oz6d0y2",    // ← replace with your EmailJS Service ID
-      "template_11r8lbl",   // ← replace with your EmailJS Template ID
+      process.env.REACT_APP_EMAILJS_SERVICE_ID || "service_a7i042u",
+      process.env.REACT_APP_EMAILJS_TEMPLATE_ID || "template_fvc31jk",
       {
         name:     sanitize(form.name),
         email:    form.email.trim().toLowerCase(),
@@ -632,7 +814,7 @@ const Contact = () => {
         location: sanitize(form.location),
         message:  sanitize(form.message),
       },
-      "2C0lMjumsQ8-n9NtH"     // ← replace with your EmailJS Public Key
+      process.env.REACT_APP_EMAILJS_PUBLIC_KEY || "2C0lMjumsQ8-n9NtH"
     )
     .then(()=>{
       setSent(true);
@@ -668,8 +850,8 @@ const Contact = () => {
   ];
 
   return (
-    <section style={{minHeight:"100vh",padding:"80px 52px",background:C.bgDeep}}>
-      <div style={{maxWidth:1000,margin:"0 auto",display:"grid",gridTemplateColumns:"1fr 1fr",gap:60,alignItems:"start"}}>
+    <section className="contact-section" style={{background:C.bgDeep}}>
+      <div className="contact-main-grid">
 
         {/* Left info */}
         <div style={{animation:"fadeUp 0.7s both"}}>
@@ -754,7 +936,7 @@ const Contact = () => {
             )}
 
             {/* Input grid */}
-            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14,marginBottom:14}}>
+            <div className="form-grid">
               {fields.map(f=>(
                 <div key={f.key}>
                   <div style={{fontFamily:SF,fontSize:11,color:errors[f.key]?"#ff4444":C.gray,marginBottom:6}}>{f.label}</div>
@@ -843,7 +1025,7 @@ export default function Portfolio() {
         <Section setActive={setActive}/>
       </div>
       <Ticker/>
-      <div style={{background:C.bgDeep,borderTop:`1px solid ${C.border}`,padding:"20px 52px",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+      <div className="footer-flex" style={{background:C.bgDeep,borderTop:`1px solid ${C.border}`}}>
         <span style={{fontFamily:SF,fontSize:13,color:C.grayD}}>© 2025 Dev_Placeholder · All rights reserved.</span>
         <span style={{fontFamily:SF,fontSize:13,color:C.grayD}}>Built with <span style={{color:C.orange}}>React</span> <svg style={{display:"inline",verticalAlign:"middle"}} width="13" height="13" viewBox="0 0 24 24" fill={C.orange}><path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z"/></svg></span>
       </div>
