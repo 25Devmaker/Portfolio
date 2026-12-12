@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { FaWhatsapp, FaLinkedinIn } from "react-icons/fa";
 import { SiGithub, SiFiverr } from "react-icons/si";
-import { TbWorld, TbArrowDownRight, TbArrowUpRight, TbMail, TbBriefcase } from "react-icons/tb";
+import { TbWorld, TbArrowDownRight, TbArrowUpRight, TbMail, TbBriefcase, TbX, TbMessageCircle } from "react-icons/tb";
 import "./site.css";
 import Reel from "./Reel";
 
@@ -290,6 +290,23 @@ function useMediaProtection() {
   }, []);
 }
 
+function SocialFloat() {
+  const [open, setOpen] = useState(false);
+  return (
+    <nav className={`social-float${open ? " is-open" : ""}`} aria-label="Social links">
+      <a href={CONTACT.github} target="_blank" rel="noreferrer" aria-label="GitHub"><SiGithub size={22} /></a>
+      <a href={CONTACT.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><FaLinkedinIn size={21} /></a>
+      <a href={CONTACT.fiverr} target="_blank" rel="noreferrer" aria-label="Fiverr"><SiFiverr size={30} /></a>
+      <a href={WA_LINK} target="_blank" rel="noreferrer" aria-label="WhatsApp"><FaWhatsapp size={23} /></a>
+      {/* phones: one button that opens the four links */}
+      <button className="social-float__toggle" onClick={() => setOpen((o) => !o)}
+        aria-expanded={open} aria-label={open ? "Close links" : "Open social links"}>
+        {open ? <TbX size={22} /> : <TbMessageCircle size={22} />}
+      </button>
+    </nav>
+  );
+}
+
 export default function App() {
   useReveal();
   useMediaProtection();
@@ -303,12 +320,7 @@ export default function App() {
         <Reel />
         <Contact />
       </main>
-      <nav className="social-float" aria-label="Social links">
-        <a href={CONTACT.github} target="_blank" rel="noreferrer" aria-label="GitHub"><SiGithub size={22} /></a>
-        <a href={CONTACT.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><FaLinkedinIn size={21} /></a>
-        <a href={CONTACT.fiverr} target="_blank" rel="noreferrer" aria-label="Fiverr"><SiFiverr size={30} /></a>
-        <a href={WA_LINK} target="_blank" rel="noreferrer" aria-label="WhatsApp"><FaWhatsapp size={23} /></a>
-      </nav>
+      <SocialFloat />
     </>
   );
 }

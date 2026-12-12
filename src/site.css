@@ -424,3 +424,74 @@ video::-webkit-media-controls-enclosure { overflow: hidden; }
 
 .contact__avatar { overflow: hidden; }
 .contact__avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* ── ALL-DEVICE FIXES ────────────────────────────── */
+.social-float__toggle { display: none; }
+
+/* touch screens can't hover: show strips in colour with their labels */
+@media (hover: none) {
+  .strip, .strip:hover { width: calc(var(--h) * 0.5625); }
+  .strip video, .strip img { filter: none; }
+  .strip__label { opacity: 1; transform: none; }
+  .social-float a:hover { transform: none; }
+}
+
+@media (max-width: 640px) {
+  /* bigger tap targets */
+  .nav { padding-top: 14px; padding-bottom: 14px; }
+  .nav__links { gap: 4px; }
+  .nav__links a, .nav__brand { padding: 12px 6px; }
+  .nav__links a::after { bottom: 2px; }
+  .footer__socials { flex-wrap: wrap; gap: 6px 20px; }
+  .footer__socials a { padding: 10px 0; }
+
+  /* modal fits small screens */
+  .modal__close { top: 12px; right: 12px; }
+  .modal__body video, .modal__body img { max-height: 78svh; max-width: 92vw; }
+}
+
+@media (max-width: 900px) and (orientation: portrait) {
+  /* hero: photo sits under the nav, text and name below it */
+  .hero { min-height: auto; justify-content: flex-start; padding-top: 84px; }
+  .portrait {
+    position: relative; left: auto; transform: none; bottom: auto;
+    margin: 0 auto; width: min(86vw, 420px); height: min(64svh, 560px);
+  }
+  .hero__meta { margin: -52px 0 28px; gap: 26px; }
+  .pill-loc { padding: 12px 12px 12px var(--pad); gap: 16px; font-size: 13px; }
+  .pill-loc__icon { width: 44px; height: 44px; }
+  .hero__role svg { margin-bottom: 12px; }
+
+  /* floating links collapse into one button */
+  .social-float { right: 14px; bottom: 14px; }
+  .social-float a { width: 44px; height: 44px; display: none; }
+  .social-float.is-open a { display: grid; }
+  .social-float__toggle {
+    display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+    background: var(--accent); color: #fff; border: 0; cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+  }
+
+}
+
+@media (max-width: 360px) {
+  .nav__brand { font-size: 14px; }
+  .nav__links { font-size: 13px; }
+  .nav__links a { padding: 12px 4px; }
+}
+
+/* phones held sideways / short screens */
+@media (max-height: 520px) and (orientation: landscape) {
+  .hero { min-height: 100svh; }
+  .portrait { height: 88svh; width: min(34vw, 300px); }
+  .hero__meta { margin-bottom: 2vh; }
+  .modal__body video, .modal__body img { max-height: 80svh; }
+  .modal--wide .modal__body video { width: auto; max-width: 92vw; }
+  .reel__viewport { --h: 72svh; }
+  .social-float { flex-direction: row; }
+}
+@media (min-width: 641px) and (max-width: 900px) and (orientation: portrait) {
+  .hero__meta { margin-top: 28px; }
+}
+.nav__brand { white-space: nowrap; }
+@media (max-width: 360px) { .nav { padding-left: 14px; padding-right: 10px; } .nav__links a { padding: 12px 3px; } }
