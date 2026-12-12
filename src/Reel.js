@@ -255,7 +255,7 @@ function LaunchFilm() {
         <div className="eyebrow eyebrow--light">Featured film</div>
         <h3>Creative Engine, launch film</h3>
         <p>
-          A 42-second launch film for Creative Engine, the AI skill pack behind these ads. It takes a brief
+          A 34-second launch film for Creative Engine, the AI skill pack behind these ads. It takes a brief
           through references, generated visuals and layouts to the final edit. Written, designed and edited by me.
         </p>
       </div>
