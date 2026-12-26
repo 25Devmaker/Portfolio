@@ -7,7 +7,7 @@ import Reel from "./Reel";
 
 // ── CONTACT DETAILS (edit here) ──────────────────────────────────────────────
 const CONTACT = {
-  email: "harikishan0058@email.com",
+  email: "harikishan0058@gmail.com",
   whatsapp: "918088305456", // country code + number, digits only
   whatsappLabel: "+91 80883 05456",
   whatsappText: "Hi Hari, I saw your portfolio and would like to talk about a project.",

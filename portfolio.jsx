@@ -510,7 +510,7 @@ const Contact = () => {
             Drop me a message and I'll get back to you as soon as possible.
           </p>
           {[
-            {icon:"📧",label:"Email",val:"placeholder@email.com"},
+            {icon:"📧",label:"Email",val:"placeholder@gmail.com"},
             {icon:"📍",label:"Location",val:"Your City, Country"},
             {icon:"🐙",label:"GitHub",val:"github.com/25Devmaker"},
           ].map(c=>(
@@ -546,7 +546,7 @@ const Contact = () => {
             <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14,marginBottom:14}}>
               {[
                 {key:"name",ph:"Your Full Name",label:"Full Name"},
-                {key:"email",ph:"your@email.com",label:"Email"},
+                {key:"email",ph:"your@gmail.com",label:"Email"},
                 {key:"phone",ph:"+1 234 567 890",label:"Phone"},
                 {key:"location",ph:"Your City",label:"Location"},
               ].map(f=>(
